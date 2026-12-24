@@ -1186,7 +1186,10 @@ window.__ModuleLoader__.load({
       if (!slots) return
       ensureStyles()
       const locale = ctx.get('locale')
-      if (locale && typeof locale.register === 'function') locale.register(NS, dictionaries)
+      // The dictionaries belong to this plugin fiber: drop them on unload and
+      // re-register on HMR. Calling `register` bare leaks the namespace and the
+      // next activation throws "already has locale".
+      ctx.effect(() => locale.register(NS, dictionaries), 'instructions-policy: locale dictionaries')
       const remote = ctx.remote || ctx.get('remote')
       const fileUpload = ctx.get('fileUpload')
 
@@ -1216,6 +1219,8 @@ window.__ModuleLoader__.load({
       }, Chip))
     }
 
-    return { apply, inject: ['slots', 'remote', 'remote.commands', 'fileUpload'] }
+    // `locale` is a hard dependency: without it the dictionaries are silently
+    // skipped during a cold boot whose locale plugin has not provided yet.
+    return { apply, inject: ['slots', 'locale', 'remote', 'remote.commands', 'fileUpload'] }
   },
 })

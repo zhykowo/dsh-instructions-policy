@@ -1,6 +1,6 @@
 {
   "name": "dsh-instructions-policy",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Session-scoped policy for DSH workspace instructions: choose the root AGENTS.md, toggle user-level instructions, and toggle subdirectory instructions (including README).",
   "keywords": [
     "dsh",
@@ -35,7 +35,8 @@
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-client-ui-conversation"
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-locale"
       ]
     }
   },

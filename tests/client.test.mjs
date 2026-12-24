@@ -74,6 +74,11 @@ function mountClient({ execute } = {}) {
     }),
   }
   const ctx = {
+    remote: undefined,
+    effect: (callback) => {
+      callback()
+      return () => {}
+    },
     get: (name) => {
       if (name === 'slots') {
         return {
@@ -148,9 +153,71 @@ function menuRows(rendered, primitives) {
   return { menu, rows }
 }
 
-test('the client bundle requests the projection and commands Remote', () => {
+test('the client bundle requests the locale service, projection, and commands Remote', () => {
   const { namespace } = loadClient()
-  assert.deepEqual([...namespace.inject], ['slots', 'remote', 'remote.commands', 'fileUpload'])
+  assert.deepEqual([...namespace.inject], ['slots', 'locale', 'remote', 'remote.commands', 'fileUpload'])
+})
+
+test('client dictionaries are owned by the plugin fiber and survive an HMR reload', () => {
+  const { namespace } = loadClient()
+  // Same contract as the shipped LocaleRuntime: duplicate live (ns, locale)
+  // throws, and the disposer removes only the exact dictionaries it registered.
+  const registered = new Map()
+  const locales = new Map()
+  const locale = {
+    register: (ns, dictionaries) => {
+      for (const [id, dict] of Object.entries(dictionaries)) {
+        if (locales.has(`${ns}:${id}`)) throw new Error(`locale namespace "${ns}" already has locale "${id}"`)
+      }
+      for (const [id, dict] of Object.entries(dictionaries)) locales.set(`${ns}:${id}`, dict)
+      registered.set(ns, dictionaries)
+      return () => {
+        for (const [id, dict] of Object.entries(dictionaries)) {
+          if (locales.get(`${ns}:${id}`) === dict) locales.delete(`${ns}:${id}`)
+        }
+      }
+    },
+  }
+  let disposer
+  let applied = 0
+  function activate() {
+    const ctx = {
+      effect: (callback) => {
+        disposer = callback()
+        return disposer
+      },
+      get: (name) => {
+        if (name === 'slots') {
+          return {
+            inject: (_slot, factory) => factory(),
+            register: () => () => {},
+          }
+        }
+        if (name === 'locale') return locale
+        if (name === 'remote') return { commands: { execute: async () => ({ ok: true }) } }
+        if (name === 'fileUpload') return { upload: async () => ({ ok: true }) }
+        return undefined
+      },
+    }
+    namespace.apply(ctx)
+    applied += 1
+  }
+
+  assert.equal(typeof locale.register, 'function')
+  activate()
+  assert.equal(applied, 1)
+  assert.equal(locales.get('instructionsPolicy:zh').chip, '指令策略')
+  assert.equal(locales.get('instructionsPolicy:en').menuHeading.length > 0, true)
+  assert.ok(registered.has('instructionsPolicy'))
+
+  // HMR disposes the old fiber before activating the same module again.
+  disposer()
+  assert.equal(locales.has('instructionsPolicy:zh'), false)
+  activate()
+  assert.equal(applied, 2)
+  assert.equal(locales.get('instructionsPolicy:en').chip.length > 0, true)
+  disposer()
+  assert.equal(locales.has('instructionsPolicy:en'), false)
 })
 
 test('run dispatches /instructions through the commands Remote', async () => {
@@ -529,6 +596,10 @@ function createInteractiveHarness(options = {}) {
 
   const registrations = []
   namespace.apply({
+    effect: (callback) => {
+      callback()
+      return () => {}
+    },
     get: (name) => {
       if (name === 'slots') {
         return {
