@@ -1,6 +1,6 @@
 {
   "name": "dsh-instructions-policy",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Session-scoped policy for DSH workspace instructions: choose the root AGENTS.md, toggle user-level instructions, and toggle subdirectory instructions (including README).",
   "keywords": [
     "dsh",
@@ -42,7 +42,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/copy-client.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "prepare": "tsc -p tsconfig.build.json && node scripts/copy-client.mjs",
+    "prepack": "tsc -p tsconfig.build.json && node scripts/copy-client.mjs",
     "test": "node tests/caps.test.mjs && node tests/plan.test.mjs && node tests/policy.test.mjs && node tests/projection.test.mjs && node tests/client.test.mjs && node tests/contract.test.mjs",
     "fixture:check": "node scripts/fixture.mjs check",
     "fixture:prepare": "node scripts/fixture.mjs prepare",
@@ -62,7 +62,7 @@
   },
   "license": "MPL-2.0",
   "engines": {
-    "node": ">=22",
-    "dsh": ">=0.2.1-rc.5 <1.0.0-0"
+    "node": ">=24.22.3",
+    "dsh": "^0.3.0-rc.5"
   }
 }

@@ -4,7 +4,7 @@
 # dsh-instructions-policy
 
 ![license](https://img.shields.io/badge/license-MPL--2.0-blue.svg)
-![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.1%20%3C1.0.0-blue.svg)
+![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.5-blue.svg)
 [![npm version](https://img.shields.io/npm/v/dsh-instructions-policy.svg)](https://www.npmjs.com/package/dsh-instructions-policy)
 
 给 DeepSeek Harness（DSH）的工作区指令加一层**会话级策略**：根文件可换、用户级可关、子目录指令可关，且不复制任何预设文件。
@@ -92,9 +92,9 @@ Web 端每次重新打开这两项都会询问一次，并提示补全可能增�
 ### 前置
 
 - 已安装并至少启动过一次 DSH（`dsh --version` 能输出版本）。
-- Node.js 版本跟随 DSH：0.2.2 起要求 ≥ 24.9，0.2.1 为 `^22.19.0 || >=24.0.0`；以 DSH 的 `engines` 为准。
+- Node.js ≥ 24.22.3（与 DSH 0.3.0-rc.5 一致；以 DSH 的 `engines` 为准）。
 - `pnpm` 在 `PATH` 上：`dsh plugin` 会把参数转发给 profile 目录里的 pnpm。
-- DSH `>=0.2.1-rc.5 <1.0.0-0`（0.x 全量放行；1.0 及其预发布需要重新验证）。
+- DSH `^0.3.0-rc.5`（0.3.x，含 0.3.0 正式版；0.2.x 与 0.4 起需要重新适配验证）。
 
 ### 步骤
 
@@ -103,7 +103,7 @@ Web 端每次重新打开这两项都会询问一次，并提示补全可能增�
    ```sh
    # 从 npm（推荐）
    dsh plugin --profile web add dsh-instructions-policy
-   # 从 GitHub（源码安装；pnpm ≥10 的 allowBuilds 见下）
+   # 从 GitHub（源码安装；lib/ 已提交，不运行安装期构建）
    dsh plugin --profile web add github:Angel-Hair/dsh-instructions-policy
    # 本地开发：在仓库目录执行
    dsh plugin --profile web add link:.
@@ -111,7 +111,7 @@ Web 端每次重新打开这两项都会询问一次，并提示补全可能增�
 
    安装成功后 DSH 会自动把声明了 `dsh.bundle.patch` 的依赖写入 profile 的 `dsh.profile.bundles`，不需要手工编辑 `package.json`；也可以在 Plugins 页面确认或开关。
 
-   GitHub 源码安装会触发本包的 `prepare` 构建，pnpm ≥10 默认拦截依赖构建；首次 `add` 报 `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED` 时，把提示给出的键写进 `~/.dsh/profiles/web/pnpm-workspace.yaml` 的 `allowBuilds` 后重跑，或改用 npm 安装。
+   本包的 `lib/` 与 `client.js` 已提交进仓库，`prepare` 生命周期脚本已移除，GitHub 源码安装不需要 `npm` 或依赖构建授权；`prepack` 只在 `pnpm pack` / 发布时重新构建。
 
 2. 重启 `dsh web`，确认日志出现：
 
@@ -205,7 +205,7 @@ dsh plugin --profile web remove dsh-instructions-policy
 - 本插件替换官方 loader；正常单插件运行不冲突，但不要在同一个会话里同时挂官方 loader，两套 baseline/nested 状态会互相替换。
 - 本插件的 `changes.scope` 是 displayPath，官方是 per-candidate key；卸载或换到无插件 profile 后，官方读取旧消息可能重复或错分类，建议新开会话或先压缩一次。
 - 依赖 `ctx.loader.internal`（非文档化导入缝）。上游改名或换实现时，`apply` 阶段与首个 pre-step 的自检会 warn `policy inactive`，策略退回官方默认行为，不会静默改坏 prompt。
-- `engines.dsh` 只拦 1.0（含 1.0 预发布）：0.x 的次要升级放行；出问题时先看 `redirecting …` 日志与 `policy inactive` 自检。
+- `engines.dsh` 声明为 `^0.3.0-rc.5`：只放行经过本版本验证的 0.3 系列，0.2.x 与 0.4 起不会静默加载；出问题时先看 `redirecting …` 日志与 `policy inactive` 自检。
 
 ## 反馈问题
 

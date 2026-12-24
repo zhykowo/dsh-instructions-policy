@@ -18,8 +18,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      # Skip the prepare build so a stale committed lib/ is reported by the
-      # explicit check below instead of surfacing as an install failure.
+      # Install dependencies only; the explicit build below lets a stale
+      # committed lib/ fail the freshness check instead of an install script.
       - run: npm ci --ignore-scripts
       - run: npm run build
       # Tests import lib/, which is committed on purpose. A source-only change

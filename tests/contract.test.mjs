@@ -106,12 +106,19 @@ test('the installed renderer still renders our baseline', (t) => {
 test('the installed projection registry serves the policy view', async (t) => {
   const cordis = installed('@deepseek-ai/cordis')
   const projection = installed('@deepseek-ai/dsh-session-projection')
+  const sessionData = installed('@deepseek-ai/dsh-session-data')
+  const store = installed('@deepseek-ai/dsh-session-store')
   const sessionModule = installed('@deepseek-ai/dsh-session')
-  if (cordis === undefined || projection === undefined || sessionModule === undefined) {
+  if (cordis === undefined || projection === undefined || sessionData === undefined
+    || store === undefined || sessionModule === undefined) {
     t.skip('no DSH installation found')
     return
   }
   const ctx = new cordis.Context()
+  // Registered Session state lives on `ctx.sessionData` since DSH 0.2.3-alpha.4:
+  // the projection registry binds to that service and every unit is retained there.
+  class MemorySessionData extends sessionData.SessionDataService {}
+  const dataService = new MemorySessionData(ctx)
   new projection.SessionProjectionRegistry(ctx)
   const definition = createPolicyProjectionDefinition({
     hostConfig: { policy: { root: 'default', global: true, nested: true } },
@@ -119,13 +126,9 @@ test('the installed projection registry serves the policy view', async (t) => {
   })
   const handle = await ctx.sessionProjections.register(definition)
   try {
-    const session = sessionModule.Session.create('contract-policy', [], {
-      version: 4,
-      id: 'contract-policy',
-      createdAt: 0,
-      isSeeded: false,
-      cwd: tmpdir(),
-    })
+    const log = sessionModule.checkSessionLog('contract-policy', undefined, undefined, undefined, 'snapshot')
+    const data = new sessionData.ArraySessionData(log, dataService)
+    const session = store.Session.fromData(data, { mode: 'create' })
     session.append('command/run', {
       commandId: 'contract-command',
       name: 'instructions',
@@ -146,6 +149,7 @@ test('the installed projection registry serves the policy view', async (t) => {
       },
     }, { surfaceOp: 'append' })
     const value = ctx.sessionProjections.snapshot(session).values.instructionsPolicy
+    assert.ok(value !== undefined, 'the projection registered under the policy key')
     assert.equal(value.policy.root, 'off')
     assert.equal(value.policy.nested, false)
     assert.equal(value.projectRoot, 'C:/contract')

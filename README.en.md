@@ -4,7 +4,7 @@
 # dsh-instructions-policy
 
 ![license](https://img.shields.io/badge/license-MPL--2.0-blue.svg)
-![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.1%20%3C1.0.0-blue.svg)
+![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.5-blue.svg)
 [![npm version](https://img.shields.io/npm/v/dsh-instructions-policy.svg)](https://www.npmjs.com/package/dsh-instructions-policy)
 
 [简体中文](README.md) · **English**
@@ -92,9 +92,9 @@ The `files:` line of `/instructions show` lists the files that actually entered 
 ### Prerequisites
 
 - DSH is installed and has been started at least once (`dsh --version` prints a version).
-- Node.js follows DSH: 0.2.2 requires ≥ 24.9, 0.2.1 requires `^22.19.0 || >=24.0.0`; defer to DSH's `engines`.
+- Node.js ≥ 24.22.3 (matches DSH 0.3.0-rc.5; defer to DSH's `engines`).
 - `pnpm` is on `PATH`: `dsh plugin` forwards its arguments to pnpm in the profile directory.
-- DSH `>=0.2.1-rc.5 <1.0.0-0` (all 0.x releases are admitted; 1.0 and its prereleases need re-validation).
+- DSH `^0.3.0-rc.5` (0.3.x including the 0.3.0 stable release; 0.2.x and 0.4+ need re-validation).
 
 ### Steps
 
@@ -103,7 +103,7 @@ The `files:` line of `/instructions show` lists the files that actually entered 
    ```sh
    # from npm (recommended)
    dsh plugin --profile web add dsh-instructions-policy
-   # from GitHub (source install; see allowBuilds below for pnpm ≥10)
+   # from GitHub (source install; lib/ is committed, so no install-time build runs)
    dsh plugin --profile web add github:Angel-Hair/dsh-instructions-policy
    # local development: run this in the checkout
    dsh plugin --profile web add link:.
@@ -111,7 +111,7 @@ The `files:` line of `/instructions show` lists the files that actually entered 
 
    After a successful install DSH adds the dependency to `dsh.profile.bundles` automatically because the package declares `dsh.bundle.patch`; no manual `package.json` edit is needed. The Plugins page can confirm or toggle it.
 
-   A GitHub source install runs this package's `prepare` build, which pnpm ≥10 blocks for dependencies. If the first `add` fails with `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`, add the printed key to `allowBuilds` in `~/.dsh/profiles/web/pnpm-workspace.yaml` and rerun, or install from npm instead.
+   `lib/` and `client.js` are committed, and the `prepare` lifecycle script is gone, so GitHub source installs need neither `npm` nor build-script approval. `prepack` rebuilds only for `pnpm pack` / publishing.
 
 2. Restart `dsh web` and confirm the log line:
 
@@ -203,7 +203,7 @@ Defaults live in [cordis.patch.yml](cordis.patch.yml). To change them, override 
 - This plugin replaces the shipped loader. A normal single-plugin install does not conflict, but do not mount the official loader in the same session: the two baseline/nested states would replace each other.
 - This plugin's `changes.scope` is a displayPath, where the official loader uses a per-candidate key. After uninstalling or switching to a profile without the plugin, the official loader may re-read old messages and duplicate or misclassify them; start a new session or compact once first.
 - It depends on `ctx.loader.internal` (an undocumented import seam). If upstream renames it or changes the implementation, the `apply` phase and the first pre-step self-check warn `policy inactive` and the policy falls back to the official default behaviour instead of silently corrupting the prompt.
-- `engines.dsh` only blocks 1.0 (and 1.0 prereleases): 0.x minor upgrades pass. When something breaks, check the `redirecting …` log line and the `policy inactive` self-check first.
+- `engines.dsh` is `^0.3.0-rc.5`: only the validated 0.3 line loads; 0.2.x and 0.4+ are refused instead of silently mounting. When something breaks, check the `redirecting …` log line and the `policy inactive` self-check first.
 
 ## Feedback
 
