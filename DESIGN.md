@@ -9,7 +9,7 @@
 - 只包 `ctx.loader.internal.import`：命中 `@deepseek-ai/dsh-agent-instructions` 就换成 `lib/loader.js`，其余原样转发。
 - host 行 `config` 是策略默认值的稳定住处；被替换行的 `config` 与之合并（普通字段预设行优先，`policy` 按字段合并）。
 - 代价：`loader.internal` 不是文档化 API。用访问器防止整体赋值，双层自检（apply 扫预设行、首步看是否命中）；没命中就 warn 并退回官方行为。
-- `engines.dsh` 锁定到经过运行版本契约验证的 0.3 系列（`^0.3.0-rc.5`）：SemVer 预发布规则会让宽泛的 `>=0.2.1-rc.5 <1.0.0-0` 拒绝 `0.3.0-rc.5`；0.2.x 的旧 API 与 0.4 起的未知变更都不应静默加载。
+- `engines.dsh` 锁定到经过运行版本契约验证的 0.4 系列（`^0.4.0-rc.1`）：SemVer 预发布规则会让宽泛的 `>=0.3.0-rc.5 <1.0.0-0` 拒绝 `0.4.0-rc.1`；0.3.x 的旧 API 与后续未知变更都不应静默加载。
 
 ## 策略模型
 

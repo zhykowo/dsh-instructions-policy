@@ -1,6 +1,6 @@
 {
   "name": "dsh-instructions-policy",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Session-scoped policy for DSH workspace instructions: choose the root AGENTS.md, toggle user-level instructions, and toggle subdirectory instructions (including README).",
   "keywords": [
     "dsh",
@@ -63,7 +63,7 @@
   },
   "license": "MPL-2.0",
   "engines": {
-    "node": ">=24.22.3",
-    "dsh": "^0.3.0-rc.5"
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": "^0.4.0-rc.1"
   }
 }

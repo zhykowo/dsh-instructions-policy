@@ -155,7 +155,7 @@ function menuRows(rendered, primitives) {
 
 test('the client bundle requests the locale service, projection, and commands Remote', () => {
   const { namespace } = loadClient()
-  assert.deepEqual([...namespace.inject], ['slots', 'locale', 'remote', 'remote.commands', 'fileUpload'])
+  assert.deepEqual([...namespace.inject], ['slots', 'locale', 'remote', 'remote:commands', 'fileUpload'])
 })
 
 test('client dictionaries are owned by the plugin fiber and survive an HMR reload', () => {

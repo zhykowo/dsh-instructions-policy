@@ -4,7 +4,7 @@
 # dsh-instructions-policy
 
 ![license](https://img.shields.io/badge/license-MPL--2.0-blue.svg)
-![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.5-blue.svg)
+![DSH](https://img.shields.io/badge/DSH-%5E0.4.0--rc.1-blue.svg)
 [![npm version](https://img.shields.io/npm/v/dsh-instructions-policy.svg)](https://www.npmjs.com/package/dsh-instructions-policy)
 
 给 DeepSeek Harness（DSH）的工作区指令加一层**会话级策略**：根文件可换、用户级可关、子目录指令可关，且不复制任何预设文件。
@@ -92,9 +92,9 @@ Web 端每次重新打开这两项都会询问一次，并提示补全可能增�
 ### 前置
 
 - 已安装并至少启动过一次 DSH（`dsh --version` 能输出版本）。
-- Node.js ≥ 24.22.3（与 DSH 0.3.0-rc.5 一致；以 DSH 的 `engines` 为准）。
+- Node.js `^24.22.3 || >=26.13.1`（与 DSH 0.4 一致；以 DSH 的 `engines` 为准）。
 - `pnpm` 在 `PATH` 上：`dsh plugin` 会把参数转发给 profile 目录里的 pnpm。
-- DSH `^0.3.0-rc.5`（0.3.x，含 0.3.0 正式版；0.2.x 与 0.4 起需要重新适配验证）。
+- DSH `^0.4.0-rc.1`（0.4.x，含 0.4.0 正式版；0.3.x 及更早版本需要重新适配验证）。
 
 ### 步骤
 
@@ -205,7 +205,7 @@ dsh plugin --profile web remove dsh-instructions-policy
 - 本插件替换官方 loader；正常单插件运行不冲突，但不要在同一个会话里同时挂官方 loader，两套 baseline/nested 状态会互相替换。
 - 本插件的 `changes.scope` 是 displayPath，官方是 per-candidate key；卸载或换到无插件 profile 后，官方读取旧消息可能重复或错分类，建议新开会话或先压缩一次。
 - 依赖 `ctx.loader.internal`（非文档化导入缝）。上游改名或换实现时，`apply` 阶段与首个 pre-step 的自检会 warn `policy inactive`，策略退回官方默认行为，不会静默改坏 prompt。
-- `engines.dsh` 声明为 `^0.3.0-rc.5`：只放行经过本版本验证的 0.3 系列，0.2.x 与 0.4 起不会静默加载；出问题时先看 `redirecting …` 日志与 `policy inactive` 自检。
+- `engines.dsh` 声明为 `^0.4.0-rc.1`：只放行经过本版本验证的 0.4 系列，0.3.x 及更早版本不会静默加载；出问题时先看 `redirecting …` 日志与 `policy inactive` 自检。
 
 ## 反馈问题
 
